@@ -26,7 +26,7 @@ const save=()=>{try{localStorage.mm=JSON.stringify(D)}catch(e){alert('ذخیره
 const snap=()=>{undoS.push(JSON.stringify(D));if(undoS.length>60)undoS.shift();redoS=[]};
 const ctx=document.createElement('canvas').getContext('2d');
 const label=n=>(n.i?n.i+' ':'')+n.t+(n.fold&&kids(n.id).length?' (+'+(all(n.id).length-1)+')':'');
-const width=n=>{ctx.font=(n.p?'500 16px ':'800 21px ')+D.font+',Tahoma';return Math.max(70,ctx.measureText(label(n)).width+36)};
+const width=n=>{const min=n.chart?290:n.img?140:70;ctx.font=(n.p?'500 16px ':'800 21px ')+D.font+',Tahoma';return Math.max(min,ctx.measureText(label(n)).width+36)};
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function hidden(n){for(let p=N(n.p);p;p=N(p.p))if(p.fold)return true;return false}
 const strokeSVG=s=>`<path d="M${s.p[0]} ${s.p[1]}L${s.p.join(' ')}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-opacity="${s.w>12?.35:1}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -93,13 +93,13 @@ btn('#bottom','جمع / باز',()=>on(n=>n.fold=!n.fold)());
 const col=document.createElement('input');col.type='color';col.value=COL[1];col.setAttribute('aria-label','رنگ');col.onchange=()=>{if(N(sel))change(()=>all(sel).forEach(i=>N(i).c=col.value))};$('#bottom').append(col);
 pick('#bottom','شکل',[['گوشه‌گرد',0],['کپسول',1],['مستطیل',2]],on((n,v)=>n.s=+v));
 pick('#bottom','نشان',['⭐','✅','❗','❓','💡','📌','📅','🎯','🔥'].map(x=>[x,x]).concat([['بدون نشان','none']]),on((n,v)=>n.i=v==='none'?'':v));
-btn('#top','↩️ برگشت',()=>step(undoS,redoS));btn('#top','↪️ جلو',()=>step(redoS,undoS));btn('#top','چیدمان خودکار',layout);
+btn('#top','↩️ برگشت',()=>step(undoS,redoS));btn('#top','↪️ جلو',()=>step(redoS,undoS));btn('#top','چیدمان خودکار',()=>change(arrange));
 btn('#top','مرکز',()=>{V={x:innerWidth/2-N(1).x,y:innerHeight/2-N(1).y,k:1};draw()});
 btn('#top','🌙 حالت',()=>change(()=>D.dark=!D.dark));
 pick('#top','فونت',[['استعداد','Estedad'],['تاهوما','Tahoma'],['وزیرمتن (اگر نصب است)','Vazirmatn'],['ب نازنین (اگر نصب است)','B Nazanin']],v=>change(()=>D.font=v));
 btn('#top','📄 PDF',pdf);btn('#top','🖼 عکس',png);btn('#top','💾 پشتیبان',()=>download(new Blob([JSON.stringify(D)]),'نقشه.json'));btn('#top','📂 باز کردن',()=>$('#file').click());
 btn('#top','نقشه نو',()=>{if(confirm('نقشه فعلی پاک شود؟'))change(()=>{D=fresh();sel=1})});
-$('#file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.nodes.every(n=>Number.isInteger(n.id)&&typeof n.t==='string'&&/^#[0-9a-f]{6}$/i.test(n.c)&&isFinite(n.x)&&isFinite(n.y))||!(d.strokes||[]).every(s=>/^#[0-9a-f]{6}$/i.test(s.c)&&isFinite(s.w)&&s.p.every(Number.isFinite)))throw 0;change(()=>{D=Object.assign(fresh(),d,{font:'Estedad'});sel=1})}catch(x){alert('این فایل نقشه معتبر نیست')}e.target.value=''};
+$('#file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.nodes.every(n=>Number.isInteger(n.id)&&typeof n.t==='string'&&/^#[0-9a-f]{6}$/i.test(n.c)&&isFinite(n.x)&&isFinite(n.y)&&(!n.img||/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(n.img)))||!(d.strokes||[]).every(s=>/^#[0-9a-f]{6}$/i.test(s.c)&&isFinite(s.w)&&s.p.every(Number.isFinite)))throw 0;change(()=>{D=Object.assign(fresh(),d,{font:'Estedad'});sel=1})}catch(x){alert('این فایل نقشه معتبر نیست')}e.target.value=''};
 const P=new Map();let drag=null,last=0;const M=$('#map');
 function zoom(f,x,y){const k=Math.min(3,Math.max(.2,V.k*f));f=k/V.k;V={k,x:x-(x-V.x)*f,y:y-(y-V.y)*f};draw()}
 M.onpointerdown=e=>{done();M.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType==='pen')penSeen=true;
@@ -123,4 +123,4 @@ onkeydown=e=>{if(e.target.tagName!=='BODY')return;const k=e.key;
  else if(e.ctrlKey&&e.code==='KeyZ')step(undoS,redoS);else if(e.ctrlKey&&e.code==='KeyY')step(redoS,undoS)};
 draw();document.fonts.load('16px Estedad','آ').then(draw);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+</script><script src="extra.js"></script></body></html>
